@@ -140,20 +140,11 @@ jobs:
               VERSIONS_LINE="Supported game versions: $RANGES"
             fi
           else
-            echo "::warning::supported-game-versions.txt not found; description will contain release notes only."
+            echo "::warning::supported-game-versions.txt not found; Nexus description will be empty."
           fi
 
-          # Description = versions line + blank line + release notes
-          DESCRIPTION="$VERSIONS_LINE"
-          if [ -n "$NOTES" ]; then
-            DESCRIPTION="${DESCRIPTION:+$DESCRIPTION$'\n\n'}$NOTES"
-          fi
-
-          {
-            echo 'description<<NEXUS_DESCRIPTION_EOF'
-            printf '%s\n' "$DESCRIPTION"
-            echo 'NEXUS_DESCRIPTION_EOF'
-          } >> "$GITHUB_OUTPUT"
+          # Only the supported game versions; the commit list goes in the changelog
+          echo "description=$VERSIONS_LINE" >> "$GITHUB_OUTPUT"
 
           # Changelog (only sent when mod_id is set)
           if [ -n "$NEXUS_MOD_ID" ]; then
